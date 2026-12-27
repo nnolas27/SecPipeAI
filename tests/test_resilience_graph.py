@@ -9,6 +9,7 @@ import unittest
 from resilience_lab.engine import POLICIES, digest
 from resilience_lab.graph import GraphScenario, simulate_graph, graph_report, verify_graph
 from resilience_lab.graph_view import graph_dashboard
+from resilience_lab.graph_study import graph_study, verify_graph_study
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "examples/resilience"
@@ -175,6 +176,31 @@ class GraphTests(unittest.TestCase):
                         self.assertLessEqual(row["local_completions"],row["starts"])
                         self.assertTrue(all(0<=z["dependency_held"]<=z["busy"]<=service.workers for z in row["series"]))
 
+class StudyTests(unittest.TestCase):
+    def test_study_recomputation_and_adverse_cases(self):
+        s=GraphScenario.read(fixture())
+        result=graph_study(s,"gateway","registration",[12,30,60],[4,6,9],True)
+        self.assertEqual(result["summary"]["cases"],18)
+        self.assertEqual(result["summary"]["candidate_passes"],11)
+        self.assertEqual(result["summary"]["order_sensitive_pairs"],7)
+        self.assertEqual(result["summary"]["candidate_routes"]["status"]["worst_post_fault_success_fraction"],0)
+        self.assertTrue(verify_graph_study(result))
+        result["cases"][0]["gate"]=not result["cases"][0]["gate"]
+        result["study_sha256"]=digest({k:v for k,v in result.items() if k!="study_sha256"})
+        self.assertFalse(verify_graph_study(result))
+        self.assertFalse(verify_graph_study([]))
+
+    def test_study_rejects_invalid_dimensions_before_work(self):
+        s=GraphScenario.read(fixture())
+        for workers,rates,reverse in [([12,12],[1],False),([[12]],[1],False),
+                                      ([True],[1],False),(list(range(1,13)),list(range(1,13)),True),
+                                      ([12],[],False),([12],[1],"yes")]:
+            with self.subTest(workers=workers,rates=rates):
+                with self.assertRaises(ValueError):
+                    graph_study(s,"gateway","registration",workers,rates,reverse)
+        with self.assertRaises(ValueError):
+            graph_study(s,"wrong","registration",[1],[1],False)
+
 class GraphCLI(unittest.TestCase):
     def cli(self,*args):
         return subprocess.run([sys.executable,"-B","-m","resilience_lab",*map(str,args)],cwd=ROOT,capture_output=True,text=True)
@@ -190,6 +216,10 @@ class GraphCLI(unittest.TestCase):
             self.assertEqual(self.cli("graph-run",FIXTURES/"shared-gateway-unobserved.json","--gate").returncode,1)
             e.write_text("{}")
             self.assertEqual(self.cli("verify",e).returncode,1)
+            p=self.cli("graph-study",scenario,"--service","gateway","--route","registration","--workers","12","30",
+                       "--rates","4","6","--reverse-routes","--json",e)
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertEqual(self.cli("verify",e).returncode,0)
 
 if __name__ == "__main__":
     unittest.main()

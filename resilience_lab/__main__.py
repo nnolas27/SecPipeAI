@@ -9,6 +9,7 @@ from .engine import Scenario, report, verify
 from .sweep import sweep
 from .graph import GRAPH_ENGINE, GraphScenario, graph_report, verify_graph
 from .graph_view import graph_dashboard, graph_summary
+from .graph_study import STUDY_ENGINE, graph_study, verify_graph_study
 
 def read_json(path):
     # Bound pre-parse file size, not just the JSON scenario.
@@ -69,6 +70,14 @@ def main(argv=None):
     graph_run.add_argument("--json",dest="json_path")
     graph_run.add_argument("--html",dest="html_path")
     graph_run.add_argument("--gate", action="store_true",help="Require every designated route to meet its window")
+    graph_grid=commands.add_parser("graph-study",help="Evaluate a bounded capacity/load grid and reverse-order sensitivity")
+    graph_grid.add_argument("scenario")
+    graph_grid.add_argument("--service",required=True)
+    graph_grid.add_argument("--route",required=True)
+    graph_grid.add_argument("--workers",type=int,nargs="+",required=True)
+    graph_grid.add_argument("--rates",type=int,nargs="+",required=True)
+    graph_grid.add_argument("--reverse-routes",action="store_true")
+    graph_grid.add_argument("--json",dest="json_path",required=True)
     study=commands.add_parser("sweep",help="Explore queue, timeout, and retry sensitivity")
     study.add_argument("scenario")
     study.add_argument("--queues",type=int,nargs="+",required=True)
@@ -81,9 +90,19 @@ def main(argv=None):
     try:
         if args.command=="verify":
             obj=read_json(args.report)
-            valid=(verify_graph(obj) if isinstance(obj,dict) and obj.get("engine")==GRAPH_ENGINE else verify(obj))
+            engine=obj.get("engine") if isinstance(obj,dict) else None
+            valid=(verify_graph(obj) if engine==GRAPH_ENGINE else
+                   verify_graph_study(obj) if engine==STUDY_ENGINE else verify(obj))
             print("Verified reproducible evidence" if valid else "Evidence failed verification")
             return 0 if valid else 1
+        if args.command=="graph-study":
+            if Path(args.scenario).resolve()==Path(args.json_path).resolve():
+                raise ValueError("output must not overwrite scenario")
+            result=graph_study(GraphScenario.read(read_json(args.scenario)),args.service,args.route,args.workers,args.rates,args.reverse_routes)
+            Path(args.json_path).write_text(json.dumps(result,sort_keys=True,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+            print(json.dumps(result["summary"],sort_keys=True))
+            print("Study SHA-256:",result["study_sha256"])
+            return 0
         if args.command=="sweep":
             if Path(args.scenario).resolve()==Path(args.json_path).resolve():
                 raise ValueError("output must not overwrite scenario")

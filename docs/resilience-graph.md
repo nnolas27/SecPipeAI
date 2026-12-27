@@ -15,6 +15,12 @@ The model tests these mechanisms with identical deterministic arrivals across fi
 - [Huang et al., Metastable Failures in the Wild, OSDI 2022](https://www.usenix.org/conference/osdi22/presentation/huang-lexiang) supplies a published motivation for overload recovery studies; the demonstration inputs here are independently constructed examples, not replicas of the paper's incident data.
 - The existing [resilience-assurance comparison](resilience-assurance.md) covers Chaos Mesh, LitmusChaos, Gremlin, Kubescape and other tools. The graph lab is an offline preflight complement. It neither tests an actual cluster nor establishes that these products lack modeling capabilities.
 
+### Direct modeling comparators
+
+The graph model has meaningful direct precedent. [Stability Sim](https://github.com/marcbrooker/stability-sim) is an experimental browser-based simulator specifically for metastable behavior, queueing, retries and failure schedules. [SimGrid](https://simgrid.org/doc/latest/Tutorial_Algorithms.html) models distributed actors, hosts and network resources. [MiSim](https://github.com/Cambio-Project/MiSim) simulates resilience in distributed software systems; [RTilienceSim](https://github.com/EricssonResearch/RTilienceSim) models service DAGs and multiserver queues. [PerfSim](https://github.com/michelgokan/perfsim) models cloud-native service chains with trace-informed input. [SimBench](https://github.com/joychester/perf_sim_workbench) describes held threads for downstream calls, queueing, replay and SLO measurements. [DeathStarBench](https://github.com/delimitrou/DeathStarBench) supplies end-to-end deployed microservices as a potential external validation testbed; note its license and resource requirements.
+
+The contribution at this stage is an original small implementation with explicit hypotheses, per-required-route observation semantics, adversarial negative controls, a route-order sensitivity audit, and deterministic evidence recomputation. These features are not claimed to be unique across the landscape. A future comparative study must implement equivalent scenarios and measure model fidelity, evidence coverage, error, ease of adoption, and limitations with matched assumptions. No comparative performance or feature-exclusivity claim is made.
+
 ## Reproduce
 
 Python 3.11+ recommended; standard library only. From repo root:
@@ -24,6 +30,8 @@ python -m resilience_lab graph-run examples/resilience/shared-gateway.json --jso
 python -m resilience_lab verify graph-evidence.json
 python -m resilience_lab graph-run examples/resilience/shared-gateway-unobserved.json --gate
 python -m resilience_lab graph-run examples/resilience/transient-error.json
+python -m resilience_lab graph-study examples/resilience/shared-gateway.json --service gateway --route registration --workers 12 30 60 --rates 4 6 9 --reverse-routes --json graph-study.json
+python -m resilience_lab verify graph-study.json
 python -m unittest discover -s tests -p 'test_resilience*.py' -v
 ```
 
@@ -65,6 +73,12 @@ Numbers below are produced by the included fixtures; they are not production ben
 The shared-gateway scenario declares two required paths. Its status store has no configured slowdown; the collateral failure arises through synchronous worker occupancy at a shared gateway. Under the combined policy the first observed recovery windows begin at ticks 0 and 5 after fault end for registration and status respectively. Deadline-only fails the all-route 90% threshold because the status route remains at 88.2%. The no-observation fixture ensures a healthy general route does not mask a missing critical status route. The transient-error fixture shows disabling retries is not an unconditional improvement.
 
 The evidence records scenario values, outcomes, route cohorts, per-pool occupancy, algorithm identifier, SHA-256 digest, selected supporting-control references, and limitations. The verifier recomputes rather than just checking the digest. A digest is not an attestation. Existing selected [NIST references](resilience-assurance.md#evidence-and-compliance-boundary) remain supporting engineering evidence only.
+
+### Capacity and arrival-order sensitivity
+
+The graph study replaces the specified service's worker capacity and the specified route's rate across its existing traffic segments, varying every combination. Optional reversal of route declaration order checks whether simultaneous arrival tie-breaking alters any policy's post-fault route fraction or the candidate gate. It retains every case, five policies, route metrics and the hash of each full recomputable report. Limits are 32 cases and a combined upper bound of one million stage visits before five-policy evaluation. It is a deterministic grid, not a statistical confidence interval.
+
+The supplied 3×3 grid in both declaration orders yields **11 of 18** candidate passes and **7 of 9** order-sensitive pairs by the specified criterion; worst observed registration and status success are 34.8% and 0.0%. This deliberately broad sensitivity result rules out a blanket claim that the combined mitigation suffices. Report sensitivity and failed cases along with the attractive example.
 
 ## Validation design and next evidence milestones
 
