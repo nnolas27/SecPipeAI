@@ -80,6 +80,21 @@ The graph study replaces the specified service's worker capacity and the specifi
 
 The supplied 3×3 grid in both declaration orders yields **11 of 18** candidate passes and **7 of 9** order-sensitive pairs by the specified criterion; worst observed registration and status success are 34.8% and 0.0%. This deliberately broad sensitivity result rules out a blanket claim that the combined mitigation suffices. Report sensitivity and failed cases along with the attractive example.
 
+## Controlled local mechanism measurement
+
+The `testbed` command is **not** another discrete-event model: it uses actual local thread pools, a monotonic clock and synchronization events to verify the structural occupancy mechanism. Two tasks occupy both shared gateway workers while holding synchronous downstream calls on an explicit latch. A status task is submitted either to this same pool or to a separate one-worker bulkhead. The latch is held for the same configured observation interval in both conditions, and released safely on completion or error. No network, production service, additional package, or externally targeted fault is used.
+
+```sh
+python -m resilience_lab testbed --trials 8 --observe-ms 100 --json local-worker-measurement.json
+python -m resilience_lab check-measurement local-worker-measurement.json
+```
+
+Maximum 20 paired trials and a configured hold budget of five seconds per condition; the experiment alternates ordering between conditions. Both conditions acknowledge two occupied upstream slots before submitting the status request. The separate integrity checker validates the stored observations, summary and hash without pretending that wall-clock timing can be recomputed; the deterministic `verify` command intentionally rejects measurement reports.
+
+In the [included recorded run](../examples/resilience/evidence/local-worker-measurement.json) (eight paired trials, configured 100 ms hold, Python on macOS), shared status started before release in 0/8 trials, isolated status started before release in 8/8 trials. Median status start delay was about 106.36 ms in the shared condition and 0.095 ms in the isolated condition; the actual median hold was about 106 ms due to scheduling overhead. These are local thread-scheduling measurements around an artificial event latch, with only eight observations per condition. They are **not** production latency measurements, general performance improvement estimates, or confidence intervals; there is no conversion between the graph simulation's ticks and these times. The probe may be delayed by host scheduling in other environments, and unexpected bulkhead outcomes must be retained and reported, not filtered.
+
+This demonstrates the shared-capacity blocking mechanism and an isolation control independently of the simulator. It does not validate the graph simulator's quantitative predictions, policy gates, retries or real service deployment. The next external validity milestone is a separately parameterized isolated RPC testbed with observed arrival and completion traces.
+
 ## Validation design and next evidence milestones
 
 The tests include a hand-calculated two-stage chain (2+3 ticks of local compute, 3 upstream dependency-held worker-ticks), admission rejection and release, exact deadline boundaries, propagation before expiry, conservation of attempts, worker and queue bounds across 175 deterministic policy/case combinations, a cross-route dependency cycle rejection, evidence tampering, no-observation negative control and a retry-benefit counterexample. These checks demonstrate internal consistency, not external accuracy.

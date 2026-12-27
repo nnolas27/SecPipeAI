@@ -1,0 +1,174 @@
+{
+  "classification": "local controlled thread-pool measurement; not production workload or model calibration",
+  "engine": "resilience_lab/local-worker-testbed-0.1.0",
+  "limitations": [
+    "Only two synchronized upstream workers and one status probe; no network, real service, production traffic or external fault.",
+    "The latch deliberately retains downstream work. No quantitative calibration to the tick simulator is established.",
+    "Thread creation, operating-system scheduling and timing overhead influence measured delays; these are not service latency percentiles.",
+    "A digest can detect changes and summary inconsistency; it cannot establish authenticity or rerun wall-clock timings.",
+    "No organizational availability, compliance, certification or independent adoption claim."
+  ],
+  "measurement_sha256": "402fee96dd53fe8f7f052006896b0f673ac39fa28aabefc4f0c2f60d9773a6aa",
+  "parameters": {
+    "observe_ms": 100,
+    "trials_per_condition": 8
+  },
+  "runtime": {
+    "clock": "perf_counter_ns monotonic",
+    "machine": "arm64",
+    "python": "3.9.6",
+    "system": "Darwin"
+  },
+  "schema_version": 1,
+  "summary": {
+    "expected_mechanism_observed_in_all_trials": true,
+    "groups": {
+      "bulkhead": {
+        "max_start_delay_ns": 152208,
+        "median_hold_ns": 105681438.0,
+        "median_start_delay_ns": 94729.5,
+        "min_start_delay_ns": 53542,
+        "started_before_release": 8,
+        "trials": 8
+      },
+      "shared": {
+        "max_start_delay_ns": 110120042,
+        "median_hold_ns": 106041271.0,
+        "median_start_delay_ns": 106357041.5,
+        "min_start_delay_ns": 101004292,
+        "started_before_release": 0,
+        "trials": 8
+      }
+    }
+  },
+  "trials": [
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 110018584,
+      "status_start_delay_ns": 110120042,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 110026959,
+      "status_start_delay_ns": 53542,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 104870250,
+      "status_start_delay_ns": 84958,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 104198916,
+      "status_start_delay_ns": 104514000,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 100752209,
+      "status_start_delay_ns": 101004292,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 106207709,
+      "status_start_delay_ns": 91584,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 102136917,
+      "status_start_delay_ns": 104375,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 103091334,
+      "status_start_delay_ns": 103391750,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 107312250,
+      "status_start_delay_ns": 107561166,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 103872166,
+      "status_start_delay_ns": 121750,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 107769250,
+      "status_start_delay_ns": 152208,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 106761792,
+      "status_start_delay_ns": 107078000,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 108920792,
+      "status_start_delay_ns": 109215459,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 110039125,
+      "status_start_delay_ns": 97875,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "bulkhead",
+      "observed_hold_ns": 105155167,
+      "status_start_delay_ns": 76750,
+      "status_started_before_release": true,
+      "upstream_slots": 2
+    },
+    {
+      "confirmed_held_workers": 2,
+      "mode": "shared",
+      "observed_hold_ns": 105320750,
+      "status_start_delay_ns": 105636083,
+      "status_started_before_release": false,
+      "upstream_slots": 2
+    }
+  ]
+}

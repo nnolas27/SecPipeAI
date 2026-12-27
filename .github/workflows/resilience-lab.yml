@@ -40,3 +40,5 @@ jobs:
           python -m resilience_lab graph-run examples/resilience/transient-error.json
           python -m resilience_lab graph-study examples/resilience/shared-gateway.json --service gateway --route registration --workers 12 30 60 --rates 4 6 9 --reverse-routes --json graph-study.json
           python -m resilience_lab verify graph-study.json
+          python -m resilience_lab testbed --trials 2 --observe-ms 40 --json graph-measurement.json
+          python -m resilience_lab check-measurement graph-measurement.json

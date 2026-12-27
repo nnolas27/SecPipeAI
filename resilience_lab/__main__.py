@@ -10,6 +10,7 @@ from .sweep import sweep
 from .graph import GRAPH_ENGINE, GraphScenario, graph_report, verify_graph
 from .graph_view import graph_dashboard, graph_summary
 from .graph_study import STUDY_ENGINE, graph_study, verify_graph_study
+from .testbed import measure, check_measurement
 
 def read_json(path):
     # Bound pre-parse file size, not just the JSON scenario.
@@ -84,10 +85,26 @@ def main(argv=None):
     study.add_argument("--timeouts",type=int,nargs="+",required=True)
     study.add_argument("--retries",type=int,nargs="+",required=True)
     study.add_argument("--json",dest="json_path",required=True)
+    testbed=commands.add_parser("testbed",help="Measure a controlled local worker-pool isolation experiment (no network)")
+    testbed.add_argument("--trials",type=int,default=8)
+    testbed.add_argument("--observe-ms",type=int,default=100)
+    testbed.add_argument("--json",dest="json_path",required=True)
+    check_local=commands.add_parser("check-measurement",help="Check local measurement integrity and internal consistency, not authenticity")
+    check_local.add_argument("report")
     check=commands.add_parser("verify",help="Recompute and verify a saved JSON report offline")
     check.add_argument("report")
     args=parser.parse_args(argv)
     try:
+        if args.command=="testbed":
+            result=measure(args.trials,args.observe_ms)
+            Path(args.json_path).write_text(json.dumps(result,sort_keys=True,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+            print(json.dumps(result["summary"],sort_keys=True))
+            print("Measurement SHA-256:",result["measurement_sha256"])
+            return 0
+        if args.command=="check-measurement":
+            valid=check_measurement(read_json(args.report))
+            print("Measurement internally consistent; authenticity not established" if valid else "Measurement failed integrity or consistency check")
+            return 0 if valid else 1
         if args.command=="verify":
             obj=read_json(args.report)
             engine=obj.get("engine") if isinstance(obj,dict) else None
@@ -133,7 +150,7 @@ def main(argv=None):
             Path(args.html_path).write_text(dashboard(evidence),encoding="utf-8")
         summary(evidence)
         return int(args.gate and not evidence["comparison"]["candidate_meets_demo_policy"])
-    except (OSError,ValueError,TypeError,KeyError,RecursionError) as exc:
+    except (OSError,ValueError,TypeError,KeyError,RecursionError,RuntimeError) as exc:
         print(f"resilience_lab: {exc}",file=sys.stderr)
         return 2
 

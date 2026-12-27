@@ -21,7 +21,7 @@ The extended graph model compares route-level availability across shared synchro
 python -m resilience_lab graph-run examples/resilience/shared-gateway.json --json graph-evidence.json --html graph-dashboard.html --gate
 python -m resilience_lab verify graph-evidence.json
 ```
-See [the call-path model and reproducible negative controls](docs/resilience-graph.md).
+See [the call-path model, reproducible negative controls, and measured local worker-pool isolation experiment](docs/resilience-graph.md).
 
 No cluster, credentials, network access, or Python dependencies are required for this prototype (Python 3.9+). The original IDS workflow below remains supported. See [the model, competitor landscape, research roadmap and compliance boundaries](docs/resilience-assurance.md). All results are synthetic; no compliance certification or production performance is claimed.
 
