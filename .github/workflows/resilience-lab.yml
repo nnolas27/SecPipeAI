@@ -2,7 +2,7 @@ name: Offline resilience lab
 on:
   push:
     branches: [master, main, "v2/**"]
-    paths: ["resilience_lab/**", "examples/resilience/**", "tests/test_resilience_lab.py", ".github/workflows/resilience-lab.yml"]
+    paths: ["resilience_lab/**", "examples/resilience/**", "tests/test_resilience*.py", ".github/workflows/resilience-lab.yml"]
   pull_request:
     branches: [master, main]
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m unittest discover -s tests -p test_resilience_lab.py -v
+      - run: python -m unittest discover -s tests -p 'test_resilience*.py' -v
       - name: Verify positive and negative policy decisions
         run: |
           python -m resilience_lab run examples/resilience/campus-registration.json --json evidence.json --html dashboard.html --gate
@@ -32,3 +32,9 @@ jobs:
           python -m resilience_lab run examples/resilience/overloaded-capacity.json --gate || code=$?
           test "$code" = 1
           python -m resilience_lab sweep examples/resilience/campus-registration.json --queues 0 40 180 --timeouts 4 8 12 --retries 0 1 2 --json study.json
+          python -m resilience_lab graph-run examples/resilience/shared-gateway.json --json graph-evidence.json --html graph-dashboard.html --gate
+          python -m resilience_lab verify graph-evidence.json
+          code=0
+          python -m resilience_lab graph-run examples/resilience/shared-gateway-unobserved.json --gate || code=$?
+          test "$code" = 1
+          python -m resilience_lab graph-run examples/resilience/transient-error.json

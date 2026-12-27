@@ -35,7 +35,7 @@ python -m unittest discover -s tests -p test_resilience_lab.py -v
 
 Open the generated HTML report locally. It has no script or external network dependency. Use `--gate` to opt into a CI decision: exit 0 for the candidate meeting the scenario threshold and observing a recovery window, 1 for failing the model policy, and 2 for invalid input or I/O error. A failed gate is an invitation to investigate, not an instruction to change or deploy production configuration.
 
-Three synthetic scenarios are supplied: campus registration, public-service portal, and a negative-control overload. They do not represent any named organization, government service, or real traffic.
+The separate [call-path graph extension](resilience-graph.md) models shared synchronous pools with route-level observation gates. Three single-pool synthetic scenarios are supplied: campus registration, public-service portal, and a negative-control overload. They do not represent any named organization, government service, or real traffic.
 
 ## Model specification
 
@@ -49,7 +49,7 @@ The factorial study varies queue size, timeout and retry count, runs all policie
 
 ## Research and adoption roadmap
 
-1. Add realistic traffic traces, calibrated latency distributions, cancellation of active work, retry budgets and circuit breakers; extend from one pool to a bounded dependency graph.
+1. Add realistic traffic traces, calibrated latency distributions, cancellation of active work, retry budgets and circuit breakers; extend the initial [bounded call-path graph](resilience-graph.md) to parallel fan-out and dynamic topology.
 2. Build isolated testbeds with controlled faults and instrument them through OpenTelemetry. Pre-register thresholds and compare simulation outputs with measured outcomes on held-out scenarios.
 3. Import sanitized manifests and proxy policies from owned environments without executing or changing cluster resources. Require explicit mapping from configuration units to model assumptions.
 4. Publish independent reproduction kits, negative results, multiple workload classes, and an empirical comparison against appropriate baselines.

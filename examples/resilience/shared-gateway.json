@@ -1,0 +1,18 @@
+{
+  "name": "Synthetic registration and status paths",
+  "ticks": 180,
+  "fault_start": 40,
+  "fault_end": 70,
+  "recovery_window": 8,
+  "services": [
+    {"name": "gateway", "workers": 30, "queue_limit": 120, "service_ticks": 1, "slow_service_ticks": 1, "fail_during_fault": false},
+    {"name": "registration-db", "workers": 12, "queue_limit": 80, "service_ticks": 1, "slow_service_ticks": 12, "fail_during_fault": false},
+    {"name": "status-store", "workers": 12, "queue_limit": 20, "service_ticks": 1, "slow_service_ticks": 1, "fail_during_fault": false}
+  ],
+  "routes": [
+    {"name": "registration", "path": ["gateway", "registration-db"], "required": true, "deadline": 14, "attempt_timeout": 8, "max_retries": 2, "min_success": 0.9,
+     "arrivals": [{"start": 0, "end": 180, "per_tick": 6}]},
+    {"name": "status", "path": ["gateway", "status-store"], "required": true, "deadline": 9, "attempt_timeout": 5, "max_retries": 2, "min_success": 0.9,
+     "arrivals": [{"start": 0, "end": 180, "per_tick": 1}]}
+  ]
+}

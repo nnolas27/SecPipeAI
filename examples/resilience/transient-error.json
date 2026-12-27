@@ -1,0 +1,15 @@
+{
+  "name": "Synthetic isolated transient error: retry negative control",
+  "ticks": 20,
+  "fault_start": 3,
+  "fault_end": 4,
+  "recovery_window": 3,
+  "services": [
+    {"name": "entry", "workers": 30, "queue_limit": 20, "service_ticks": 1, "slow_service_ticks": 1, "fail_during_fault": false},
+    {"name": "worker", "workers": 30, "queue_limit": 20, "service_ticks": 1, "slow_service_ticks": 1, "fail_during_fault": true}
+  ],
+  "routes": [
+    {"name": "read-only-request", "path": ["entry", "worker"], "required": true, "deadline": 8, "attempt_timeout": 4, "max_retries": 1, "min_success": 1.0,
+     "arrivals": [{"start": 0, "end": 20, "per_tick": 1}]}
+  ]
+}

@@ -7,6 +7,8 @@ import sys
 
 from .engine import Scenario, report, verify
 from .sweep import sweep
+from .graph import GRAPH_ENGINE, GraphScenario, graph_report, verify_graph
+from .graph_view import graph_dashboard, graph_summary
 
 def read_json(path):
     # Bound pre-parse file size, not just the JSON scenario.
@@ -62,6 +64,11 @@ def main(argv=None):
     run.add_argument("--json",dest="json_path")
     run.add_argument("--html",dest="html_path")
     run.add_argument("--gate",action="store_true",help="Exit 1 when demo candidate fails the scenario threshold")
+    graph_run=commands.add_parser("graph-run", help="Compare policies across a synthetic shared call graph")
+    graph_run.add_argument("scenario")
+    graph_run.add_argument("--json",dest="json_path")
+    graph_run.add_argument("--html",dest="html_path")
+    graph_run.add_argument("--gate", action="store_true",help="Require every designated route to meet its window")
     study=commands.add_parser("sweep",help="Explore queue, timeout, and retry sensitivity")
     study.add_argument("scenario")
     study.add_argument("--queues",type=int,nargs="+",required=True)
@@ -73,7 +80,8 @@ def main(argv=None):
     args=parser.parse_args(argv)
     try:
         if args.command=="verify":
-            valid=verify(read_json(args.report))
+            obj=read_json(args.report)
+            valid=(verify_graph(obj) if isinstance(obj,dict) and obj.get("engine")==GRAPH_ENGINE else verify(obj))
             print("Verified reproducible evidence" if valid else "Evidence failed verification")
             return 0 if valid else 1
         if args.command=="sweep":
@@ -87,6 +95,18 @@ def main(argv=None):
         targets=[Path(x).resolve() for x in (args.json_path,args.html_path) if x]
         if len(set(targets)) != len(targets) or Path(args.scenario).resolve() in targets:
             raise ValueError("output paths must be distinct from each other and from the scenario")
+        if args.command=="graph-run":
+            evidence=graph_report(GraphScenario.read(read_json(args.scenario)))
+            # Compact bounded artifact so the offline verifier can consume it.
+            encoded=json.dumps(evidence,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n"
+            if len(encoded.encode("utf-8"))>10_000_000:
+                raise ValueError("graph evidence exceeds 10 MB verifier input bound")
+            if args.json_path:
+                Path(args.json_path).write_text(encoded,encoding="utf-8")
+            if args.html_path:
+                Path(args.html_path).write_text(graph_dashboard(evidence),encoding="utf-8")
+            graph_summary(evidence)
+            return int(args.gate and not evidence["comparison"]["candidate_meets_required_routes"])
         evidence=report(Scenario.read(read_json(args.scenario)))
         if args.json_path:
             Path(args.json_path).write_text(json.dumps(evidence,sort_keys=True,indent=2,allow_nan=False)+"\n",encoding="utf-8")

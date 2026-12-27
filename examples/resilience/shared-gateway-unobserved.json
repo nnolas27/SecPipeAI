@@ -1,0 +1,17 @@
+{
+  "name": "Synthetic required-route observation gap: negative control",
+  "ticks": 80,
+  "fault_start": 20,
+  "fault_end": 30,
+  "recovery_window": 5,
+  "services": [
+    {"name": "gateway", "workers": 24, "queue_limit": 20, "service_ticks": 1, "slow_service_ticks": 1, "fail_during_fault": false},
+    {"name": "data", "workers": 24, "queue_limit": 20, "service_ticks": 1, "slow_service_ticks": 2, "fail_during_fault": false}
+  ],
+  "routes": [
+    {"name": "general", "path": ["gateway", "data"], "required": true, "deadline": 8, "attempt_timeout": 6, "max_retries": 1, "min_success": 0.9,
+     "arrivals": [{"start": 0, "end": 80, "per_tick": 4}]},
+    {"name": "emergency-status", "path": ["gateway", "data"], "required": true, "deadline": 8, "attempt_timeout": 6, "max_retries": 1, "min_success": 0.9,
+     "arrivals": [{"start": 0, "end": 20, "per_tick": 1}]}
+  ]
+}
