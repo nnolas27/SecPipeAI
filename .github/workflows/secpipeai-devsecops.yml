@@ -17,7 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - run: python3 -m unittest discover -s tests -p test_audit.py -v
       - name: Exercise offline container and both policy outcomes
         run: |
@@ -32,17 +34,19 @@ jobs:
           test "$code" = 1
       - name: Validate citation
         run: |
-          pipx run cffconvert --validate
+          pipx run --spec cffconvert==2.0.0 cffconvert --validate
 
   integrity-check:
     name: Integrity Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -86,10 +90,12 @@ jobs:
     needs: integrity-check
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -150,4 +156,17 @@ jobs:
           print(f'Endpoints: {list(schema[\"paths\"].keys())}')
           "
 
-  # ── Job 3: Pipeline security gate demonstration ─────────────────────────────
+      - name: Record validation environment
+        run: |
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python -V > evidence/python.txt
+          pip list --format=json > evidence/packages.json
+          sha256sum configs/*.yaml src/api/inference.py src/evaluation/audit.py requirements.txt > evidence/manifest.sha256
+          python -m src.evaluation.audit --csv examples/synthetic.csv --min-recall .9 --max-far .05 > evidence/synthetic.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: validation-${{ github.sha }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error

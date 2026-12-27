@@ -14,7 +14,7 @@ Endpoints:
 Usage:
     uvicorn src.api.inference:app --host 127.0.0.1 --port 8000
     make serve
-    docker run --rm -p 8000:8000 -v $(pwd)/outputs:/app/outputs secpipeai-api
+    Configure SECPIPEAI_API_TOKEN before startup (see README).
 
 DevSecOps integration pattern:
     1. Train models offline via: make all
@@ -70,7 +70,7 @@ app = FastAPI(
         "Submit network flow feature vectors; receive binary threat classifications "
         "with confidence scores."
     ),
-    version="1.0.0",
+    version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -254,11 +254,10 @@ class ModelInfo(BaseModel):
 
 @app.get("/health", tags=["Operations"])
 async def health():
-    """Liveness and readiness probe for Kubernetes and load balancers."""
+    """Process liveness only. Model availability is checked separately."""
     return {
         "status": "ok",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "models_loaded": list(_model_cache.keys()),
     }
 
 

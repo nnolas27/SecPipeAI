@@ -5,11 +5,25 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18766118.svg)](https://doi.org/10.5281/zenodo.18766118)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
+**Developed by [Nihal Singh](https://nnolas27.github.io/)** · [Cite this software](CITATION.cff) · [Evaluation protocol](docs/evaluation.md) · [Controls and deployment gaps](docs/controls.md)
+
+## Try an offline evaluation
+
+From a checkout, run this example with Python 3.10+ and no additional packages.
+
+```bash
+python -m src.evaluation.audit --csv examples/synthetic.csv --min-recall .90 --max-far .05
+```
+
+Eight synthetic rows exercise the report format. Add `--conservative` to see this tiny sample fail the uncertainty check. Replace the CSV with labeled held-out predictions for your own study. The report includes confusion counts, recall, false alarms, precision, Brier score, intervals, a fingerprint and the decision policy.
+
+**API migration** · Set a bearer token before upgrading clients. See [API startup](#devsecops-integration). The offline evaluation requires no credentials.
+
 ## Overview
 
-SecPipeAI is a reproducible machine-learning framework for network intrusion detection, designed to integrate into cloud-native DevSecOps pipelines. It benchmarks multiple classifiers on two widely used cybersecurity datasets (**CICIDS2017** and **UNSW-NB15**) with full statistical rigor including multi-seed evaluation, bootstrap confidence intervals, McNemar's test, and Cliff's delta effect sizes.
+SecPipeAI is a reproducible machine-learning framework for network intrusion detection, designed to integrate into cloud-native DevSecOps pipelines. It benchmarks multiple classifiers on two widely used cybersecurity datasets (**CICIDS2017** and **UNSW-NB15**) using multi-seed evaluation, bootstrap confidence intervals, McNemar's test, and Cliff's delta effect sizes.
 
-The framework is CPU-only and runs on commodity hardware (8 GB RAM), making it accessible for research and production deployment without GPU dependencies.
+The framework is CPU-only and runs on commodity hardware (8 GB RAM), so researchers can run it without a GPU. Validate each target environment before deployment.
 
 ## Architecture
 
@@ -24,7 +38,7 @@ The framework is organized into three logical modules: a **Collector** for data 
 - **Statistical testing**: pairwise McNemar's test, Wilcoxon signed-rank, Cliff's delta
 - **Four baseline classifiers**: Dummy, Logistic Regression, Random Forest, XGBoost
 - **Publication-ready outputs**: LaTeX tables, ROC/PR curves, confusion matrices, bar charts
-- **Full reproducibility**: Makefile pipeline, pinned dependencies, SHA-256 data checksums
+- **Reproduction tools**: Makefile pipeline, pinned dependencies, SHA-256 data checksums
 - **CPU-only**: runs on 8 GB RAM without GPU
 
 ## Installation
@@ -89,9 +103,9 @@ Scope to a single dataset: `make train DATASET=cicids2017`
 SecPipeAI exposes trained classifiers as a REST API for integration into CI/CD pipelines, container runtime monitors, and network probes. Run `make all` first to train models, then start the inference server:
 
 ```bash
+# Local development only. Use a secret manager in shared environments.
+export SECPIPEAI_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 make serve
-# or directly:
-uvicorn src.api.inference:app --host 0.0.0.0 --port 8000
 ```
 
 ### API Endpoints
@@ -104,48 +118,26 @@ uvicorn src.api.inference:app --host 0.0.0.0 --port 8000
 | `/models` | GET | List available trained models and metadata |
 | `/docs` | GET | Interactive OpenAPI documentation |
 
-### Pipeline Security Gate
+### Authentication and validation
 
-The `/detect/batch` endpoint returns an `attack_rate` field (fraction of flows classified as attacks). A pipeline gate reads this field and blocks the pipeline if it exceeds a threshold:
-
-```bash
-# GitHub Actions environment variable (default: 1% attack rate threshold)
-SECPIPEAI_ALERT_THRESHOLD=0.01
-```
-
-The `.github/workflows/secpipeai-devsecops.yml` workflow demonstrates the full integration: dependency integrity check, API schema validation, and pipeline gate. The gate fails with exit code 1 when `attack_rate > threshold`.
-
-### Single-Flow Detection
+Only `/health` is public. Other routes, including the OpenAPI schema and docs, expect an Authorization header. Use a header-capable client. A missing or short server token returns 503. A mismatched client token returns 401. The process listens on loopback with `make serve`. Use an authenticated TLS gateway for shared deployments. See [operator responsibilities](docs/controls.md).
 
 ```bash
-curl -X POST http://localhost:8000/detect \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "features": [0.0, 1.0, ...],
-    "dataset": "cicids2017",
-    "model_name": "xgboost",
-    "source_component": "my-pipeline-agent",
-    "pipeline_id": "run-12345"
-  }'
+# In a client shell with the same token provisioned
+curl -fsS -H "Authorization: Bearer $SECPIPEAI_API_TOKEN" http://127.0.0.1:8000/models
+# flow.json must contain a features array transformed with the training pipeline
+curl -fsS -H "Authorization: Bearer $SECPIPEAI_API_TOKEN" -H 'Content-Type: application/json' \
+  --data-binary @flow.json http://127.0.0.1:8000/detect
 ```
 
-Response:
-```json
-{
-  "prediction": 0,
-  "label": "BENIGN",
-  "confidence": 0.003,
-  "alert": false,
-  "inference_latency_ms": 1.2,
-  "timestamp_utc": "2026-04-19T12:00:00+00:00"
-}
-```
+The batch attack rate is the fraction of positive predictions. Measuring false alarms requires ground truth. CI tests API behavior and both policy outcomes with synthetic examples. It does not measure live traffic or retrain models.
 
 ### Docker (Inference API)
 
 ```bash
 docker build -f Dockerfile.api -t secpipeai-api .
-docker run --rm -p 8000:8000 -v $(pwd)/outputs:/app/outputs secpipeai-api
+docker run --rm -p 127.0.0.1:8000:8000 -e SECPIPEAI_API_TOKEN --read-only --cap-drop ALL \
+  --security-opt no-new-privileges -v "$PWD/outputs/models:/app/outputs/models:ro" secpipeai-api
 ```
 
 ## Datasets
@@ -202,11 +194,11 @@ outputs/
 
 ## Reproducibility
 
-All experiments are fully reproducible:
+Inputs to record for reproduction include the following.
 
 - `configs/experiment.yaml`: hyperparameters, dataset paths, seed configuration
 - `configs/checksums.yaml`: SHA-256 checksums for raw data files
-- `requirements.txt`: fully pinned Python dependencies
+- `requirements.txt`: direct dependencies, with some version ranges
 - `random_state=42` used throughout (overridden per-seed in multi-seed runs)
 - Dockerfile provided for containerized reproduction
 
