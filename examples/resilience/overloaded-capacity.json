@@ -1,0 +1,16 @@
+{
+  "name": "Synthetic permanently overloaded API: negative control",
+  "ticks": 80,
+  "arrivals": 12,
+  "workers": 8,
+  "queue_limit": 48,
+  "service_ticks": 2,
+  "slow_service_ticks": 5,
+  "fault_start": 20,
+  "fault_end": 40,
+  "deadline": 12,
+  "attempt_timeout": 7,
+  "max_retries": 1,
+  "recovery_window": 8,
+  "min_success": 0.9
+}

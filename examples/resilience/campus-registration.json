@@ -1,0 +1,16 @@
+{
+  "name": "Synthetic campus registration service",
+  "ticks": 120,
+  "arrivals": 8,
+  "workers": 20,
+  "queue_limit": 180,
+  "service_ticks": 2,
+  "slow_service_ticks": 6,
+  "fault_start": 30,
+  "fault_end": 50,
+  "deadline": 14,
+  "attempt_timeout": 8,
+  "max_retries": 1,
+  "recovery_window": 10,
+  "min_success": 0.9
+}

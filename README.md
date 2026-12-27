@@ -7,6 +7,17 @@
 
 **Developed by [Nihal Singh](https://nnolas27.github.io/)** · [Cite this software](CITATION.cff) · [Evaluation protocol](docs/evaluation.md) · [Controls and deployment gaps](docs/controls.md)
 
+## New experimental direction: Resilience Lab
+
+SecPipeAI is expanding from reproducible intrusion-detection research into evidence-first cloud resilience engineering. **Resilience Lab** is an offline simulator and sensitivity-analysis toolkit for evaluating the interaction of retries, deadlines, stale work, and bounded queues in a modeled service pool. It complements, rather than replaces, existing chaos engineering and security scanning platforms.
+
+```bash
+python -m resilience_lab run examples/resilience/campus-registration.json --json evidence.json --html dashboard.html
+python -m resilience_lab verify evidence.json
+```
+
+No cluster, credentials, network access, or Python dependencies are required for this prototype (Python 3.9+). The original IDS workflow below remains supported. See [the model, competitor landscape, research roadmap and compliance boundaries](docs/resilience-assurance.md). All results are synthetic; no compliance certification or production performance is claimed.
+
 ## Try an offline evaluation
 
 From a checkout, run this example with Python 3.10+ and no additional packages.

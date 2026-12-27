@@ -1,0 +1,16 @@
+{
+  "name": "Synthetic public-service portal",
+  "ticks": 150,
+  "arrivals": 9,
+  "workers": 24,
+  "queue_limit": 120,
+  "service_ticks": 2,
+  "slow_service_ticks": 7,
+  "fault_start": 35,
+  "fault_end": 65,
+  "deadline": 20,
+  "attempt_timeout": 10,
+  "max_retries": 2,
+  "recovery_window": 12,
+  "min_success": 0.9
+}

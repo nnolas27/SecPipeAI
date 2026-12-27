@@ -1,0 +1,33 @@
+name: Offline resilience lab
+on:
+  push:
+    branches: [master, main, "v2/**"]
+    paths: ["resilience_lab/**", "examples/resilience/**", "tests/test_resilience_lab.py", ".github/workflows/resilience-lab.yml"]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.12"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests -p test_resilience_lab.py -v
+      - name: Verify positive and negative policy decisions
+        run: |
+          python -m resilience_lab run examples/resilience/campus-registration.json --json evidence.json --html dashboard.html --gate
+          python -m resilience_lab verify evidence.json
+          code=0
+          python -m resilience_lab run examples/resilience/overloaded-capacity.json --gate || code=$?
+          test "$code" = 1
+          python -m resilience_lab sweep examples/resilience/campus-registration.json --queues 0 40 180 --timeouts 4 8 12 --retries 0 1 2 --json study.json
