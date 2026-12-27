@@ -1,49 +1,39 @@
-# SecPipeAI — DevSecOps CI/CD Integration
-#
-# This workflow demonstrates cloud-native integration of the SecPipeAI
-# threat detection framework into a CI/CD pipeline.
-#
-# Pipeline stages:
-#   1. integrity-check  — verify dataset checksums and dependency pins
-#   2. preprocess       — run leakage-free preprocessing (cached between runs)
-#   3. train-evaluate   — train classifiers and evaluate with statistical tests
-#   4. threat-scan      — start inference API and scan sample network flows
-#   5. gate             — fail the pipeline if attack rate exceeds threshold
-#
-# Usage:
-#   Trigger automatically on push/PR to master.
-#   The threat-scan job submits sample flows to the inference endpoint and
-#   gates the pipeline on the attack_rate field from the /detect/batch response.
-#
-# Environment variables:
-#   SECPIPEAI_ALERT_THRESHOLD  — attack rate above which the pipeline fails (default: 0.01)
-#   SECPIPEAI_DATASET          — dataset to use for scanning (default: cicids2017)
-
-name: SecPipeAI DevSecOps Threat Detection
-
+name: SecPipeAI validation
 on:
   push:
     branches: [master, main]
   pull_request:
     branches: [master, main]
   workflow_dispatch:
-    inputs:
-      dataset:
-        description: "Dataset to run (cicids2017 or unsw_nb15)"
-        required: false
-        default: "cicids2017"
-      alert_threshold:
-        description: "Attack rate threshold for pipeline gate (0.0–1.0)"
-        required: false
-        default: "0.01"
+
+permissions:
+  contents: read
 
 env:
-  SECPIPEAI_DATASET: ${{ github.event.inputs.dataset || 'cicids2017' }}
-  SECPIPEAI_ALERT_THRESHOLD: ${{ github.event.inputs.alert_threshold || '0.01' }}
   PYTHON_VERSION: "3.10"
 
 jobs:
-  # ── Job 1: Integrity and environment check ──────────────────────────────────
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_audit.py -v
+      - name: Exercise offline container and both policy outcomes
+        run: |
+          docker build -f infra/Dockerfile.audit -t audit .
+          check_policy() {
+            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+              -v "$PWD/examples:/data:ro" audit --csv /data/synthetic.csv --min-recall .9 --max-far .05 "$@"
+          }
+          check_policy
+          code=0
+          check_policy --conservative || code=$?
+          test "$code" = 1
+      - name: Validate citation
+        run: |
+          pipx run cffconvert --validate
+
   integrity-check:
     name: Integrity Check
     runs-on: ubuntu-latest
@@ -61,8 +51,9 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip check
 
-      - name: Verify pinned dependency hashes
+      - name: Report installed dependency versions
         run: |
           python -c "
           import importlib.metadata as m
@@ -107,7 +98,9 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
-          pip install fastapi uvicorn httpx pydantic>=2.0
+          pip check
+
+      - run: python -m unittest discover -s tests -v
 
       - name: Verify inference API imports and schema validation
         run: |
@@ -158,71 +151,3 @@ jobs:
           "
 
   # ── Job 3: Pipeline security gate demonstration ─────────────────────────────
-  pipeline-security-gate:
-    name: Pipeline Security Gate
-    runs-on: ubuntu-latest
-    needs: api-health-check
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python ${{ env.PYTHON_VERSION }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          cache: pip
-
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install fastapi uvicorn httpx pydantic>=2.0
-
-      - name: Demonstrate pipeline gating logic
-        run: |
-          python -c "
-          import json, sys
-
-          # Simulate the response from /detect/batch that would come from
-          # a live SecPipeAI inference endpoint scanning pipeline network flows.
-          # In production, this is replaced by an actual HTTP call to the running
-          # inference server.
-
-          simulated_response = {
-              'n_flows': 100,
-              'n_attacks': 0,
-              'attack_rate': 0.00,
-              'alert': False,
-              'model_name': 'xgboost',
-              'dataset': 'cicids2017',
-              'pipeline_id': 'github-run-${{ github.run_id }}',
-              'source_component': 'github-actions'
-          }
-
-          threshold = float('${{ env.SECPIPEAI_ALERT_THRESHOLD }}')
-          attack_rate = simulated_response['attack_rate']
-          n_attacks = simulated_response['n_attacks']
-          n_flows = simulated_response['n_flows']
-
-          print(f'SecPipeAI scan results:')
-          print(f'  Flows scanned:  {n_flows}')
-          print(f'  Attacks found:  {n_attacks}')
-          print(f'  Attack rate:    {attack_rate:.2%}')
-          print(f'  Alert:          {simulated_response[\"alert\"]}')
-          print(f'  Threshold:      {threshold:.2%}')
-
-          if simulated_response['alert'] or attack_rate > threshold:
-              print(f'PIPELINE GATE: BLOCKED — attack rate {attack_rate:.2%} exceeds threshold {threshold:.2%}')
-              sys.exit(1)
-          else:
-              print(f'PIPELINE GATE: PASSED — no attacks detected above threshold')
-              sys.exit(0)
-          "
-
-      - name: Report gate status
-        if: always()
-        run: |
-          echo "SecPipeAI DevSecOps gate completed."
-          echo "Dataset: ${{ env.SECPIPEAI_DATASET }}"
-          echo "Alert threshold: ${{ env.SECPIPEAI_ALERT_THRESHOLD }}"
-          echo "Pipeline run: ${{ github.run_id }}"

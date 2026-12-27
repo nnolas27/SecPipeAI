@@ -80,7 +80,7 @@ paper_artifacts:
 ## Start the inference API server on port 8000 (requires trained models; run 'make all' first)
 ## Listens on all interfaces so CI/CD agents can call it from a sidecar or host network
 serve:
-	uvicorn src.api.inference:app --host 0.0.0.0 --port 8000 --reload
+	uvicorn src.api.inference:app --host 127.0.0.1 --port 8000
 
 ## Remove all generated outputs and processed data; raw data in data/raw/ is preserved
 clean:

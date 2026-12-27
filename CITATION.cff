@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite Nihal Singh's SecPipeAI and include the exact commit used in your study or deployment."
+title: "SecPipeAI: AI-Augmented Anomaly Detection and Threat Mitigation Framework for Cloud-Native DevSecOps Pipelines"
+type: software
+authors:
+  - family-names: Singh
+    given-names: Nihal
+repository-code: "https://github.com/nnolas27/SecPipeAI"
+license: Apache-2.0
+references:
+  - type: software
+    title: "SecPipeAI"
+    authors:
+      - family-names: Singh
+        given-names: Nihal
+    doi: 10.5281/zenodo.18766118

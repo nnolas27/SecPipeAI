@@ -12,7 +12,7 @@ Endpoints:
     GET  /models          — list available trained models and their metadata
 
 Usage:
-    uvicorn src.api.inference:app --host 0.0.0.0 --port 8000
+    uvicorn src.api.inference:app --host 127.0.0.1 --port 8000
     make serve
     docker run --rm -p 8000:8000 -v $(pwd)/outputs:/app/outputs secpipeai-api
 
@@ -27,11 +27,12 @@ to avoid repeated disk I/O in high-throughput pipeline environments.
 """
 
 import json
+import os
+import secrets
 import time
 from datetime import datetime, timezone
-from functools import lru_cache
 from pathlib import Path
-from typing import Optional
+from typing import Annotated, Literal, Optional
 
 import joblib
 import numpy as np
@@ -39,7 +40,8 @@ import yaml
 
 try:
     from fastapi import FastAPI, HTTPException, Request
-    from fastapi.middleware.cors import CORSMiddleware
+    from fastapi.exceptions import RequestValidationError
+    from fastapi.responses import JSONResponse
     from pydantic import BaseModel, Field
 except ImportError as exc:
     raise ImportError(
@@ -73,12 +75,39 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-)
+
+@app.middleware("http")
+async def authorize(request: Request, call_next):
+    if request.url.path != "/health":
+        token = os.environ.get("SECPIPEAI_API_TOKEN", "")
+        if len(token) < 32 or not token.isascii() or not token.isprintable() or token.strip() != token:
+            return JSONResponse({"detail": "API authentication unavailable"}, status_code=503)
+        provided = request.headers.get("authorization", "").encode()
+        if not secrets.compare_digest(provided, f"Bearer {token}".encode()):
+            return JSONResponse({"detail": "Unauthorized"}, status_code=401,
+                                headers={"WWW-Authenticate": "Bearer"})
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError):
+    return JSONResponse({"detail": "Invalid request. Check the input schema."}, status_code=422)
+
+
+ModelName = Literal["dummy", "logistic_regression", "random_forest", "xgboost"]
+Dataset = Literal["cicids2017", "unsw_nb15"]
+Feature = Annotated[float, Field(strict=True, allow_inf_nan=False, ge=-3.4e38, le=3.4e38)]
+Vector = Annotated[list[Feature], Field(min_length=1, max_length=4096)]
+
+
+def feature_matrix(rows, model):
+    width = getattr(model, "n_features_in_", None)
+    if width is None or any(len(row) != width for row in rows):
+        raise HTTPException(status_code=422, detail="Feature count does not match model")
+    return np.asarray(rows, dtype=np.float32)
+
 
 # ── In-memory model cache ──────────────────────────────────────────────────────
 
@@ -125,7 +154,7 @@ def _load_model(dataset: str, model_name: str):
 class FlowDetectionRequest(BaseModel):
     """A single network flow feature vector for threat classification."""
 
-    features: list[float] = Field(
+    features: list[Feature] = Field(
         ...,
         description=(
             "Normalized feature vector. Must match the dimensionality of the "
@@ -134,13 +163,13 @@ class FlowDetectionRequest(BaseModel):
             "Features must be preprocessed (imputed, scaled) using the pipeline "
             "produced by 'make preprocess_<dataset>'."
         ),
-        min_length=1,
+        min_length=1, max_length=4096,
     )
-    dataset: str = Field(
+    dataset: Dataset = Field(
         default="cicids2017",
         description="Dataset the model was trained on. One of: cicids2017, unsw_nb15.",
     )
-    model_name: str = Field(
+    model_name: ModelName = Field(
         default="xgboost",
         description="Classifier to use. One of: xgboost, random_forest, logistic_regression, dummy.",
     )
@@ -185,14 +214,14 @@ class FlowDetectionResult(BaseModel):
 class BatchDetectionRequest(BaseModel):
     """A batch of network flow feature vectors for bulk classification."""
 
-    flows: list[list[float]] = Field(
+    flows: list[Vector] = Field(
         ...,
         description="List of feature vectors. Each vector must match the dataset's feature dimensionality.",
         min_length=1,
         max_length=10000,
     )
-    dataset: str = Field(default="cicids2017")
-    model_name: str = Field(default="xgboost")
+    dataset: Dataset = Field(default="cicids2017")
+    model_name: ModelName = Field(default="xgboost")
     pipeline_id: Optional[str] = None
     source_component: Optional[str] = None
 
@@ -285,9 +314,9 @@ async def detect_single(request: FlowDetectionRequest):
     try:
         model = _load_model(request.dataset, request.model_name)
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="Model unavailable") from exc
 
-    X = np.array(request.features, dtype=np.float32).reshape(1, -1)
+    X = feature_matrix([request.features], model)
 
     t0 = time.perf_counter()
     prediction = int(model.predict(X)[0])
@@ -330,9 +359,9 @@ async def detect_batch(request: BatchDetectionRequest):
     try:
         model = _load_model(request.dataset, request.model_name)
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))
+        raise HTTPException(status_code=404, detail="Model unavailable") from exc
 
-    X = np.array(request.flows, dtype=np.float32)
+    X = feature_matrix(request.flows, model)
 
     t0 = time.perf_counter()
     predictions = model.predict(X).tolist()

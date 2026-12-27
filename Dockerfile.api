@@ -10,9 +10,10 @@ COPY configs/ configs/
 COPY src/ src/
 
 # Trained models and processed data are mounted at runtime via volume
-# docker run --rm -p 8000:8000 -v $(pwd)/outputs:/app/outputs secpipeai-api
+# docker run --rm -p 127.0.0.1:8000:8000 -e SECPIPEAI_API_TOKEN -v $(pwd)/outputs/models:/app/outputs/models:ro secpipeai-api
 VOLUME ["/app/outputs", "/app/data/processed"]
 
+USER 65532:65532
 EXPOSE 8000
 
 CMD ["uvicorn", "src.api.inference:app", "--host", "0.0.0.0", "--port", "8000"]
