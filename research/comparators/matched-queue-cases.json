@@ -1,0 +1,9 @@
+[
+  {"id":"healthy-burst","workers":2,"queue_limit":4,"service_ticks":2,"slow_ticks":2,"fault_start":10,"fault_end":12,"deadline":20,"bursts":[[0,4]],"expected":{"completed":4,"queue_rejected":0,"p95":4}},
+  {"id":"zero-queue","workers":2,"queue_limit":0,"service_ticks":2,"slow_ticks":2,"fault_start":10,"fault_end":12,"deadline":20,"bursts":[[0,5]],"expected":{"completed":2,"queue_rejected":3,"p95":2}},
+  {"id":"bounded-backlog","workers":2,"queue_limit":4,"service_ticks":2,"slow_ticks":2,"fault_start":10,"fault_end":12,"deadline":20,"bursts":[[0,10]],"expected":{"completed":6,"queue_rejected":4,"p95":6}},
+  {"id":"deadline-limited","workers":2,"queue_limit":4,"service_ticks":2,"slow_ticks":2,"fault_start":10,"fault_end":12,"deadline":5,"bursts":[[0,6]],"expected":{"completed":4,"queue_rejected":0,"p95":4}},
+  {"id":"staggered-bursts","workers":2,"queue_limit":2,"service_ticks":3,"slow_ticks":3,"fault_start":10,"fault_end":12,"deadline":20,"bursts":[[0,2],[1,2]],"expected":{"completed":4,"queue_rejected":0,"p95":5}},
+  {"id":"dispatch-slowdown","workers":2,"queue_limit":4,"service_ticks":1,"slow_ticks":4,"fault_start":1,"fault_end":9,"deadline":20,"bursts":[[2,6]],"expected":{"completed":6,"queue_rejected":0,"p95":9}},
+  {"id":"deadline-tie-outside-matched-contract","workers":1,"queue_limit":0,"service_ticks":2,"slow_ticks":2,"fault_start":10,"fault_end":12,"deadline":2,"bursts":[[0,1]],"expected":null}
+]

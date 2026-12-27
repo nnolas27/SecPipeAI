@@ -9,6 +9,8 @@
 
 ## New experimental direction: Resilience Lab
 
+**[End-user documentation website](docs/index.html)** · [Sample dashboard](docs/site-assets/graph-demo.html). Preview locally with `python -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000. The checked-in site is static and Pages-ready; no hosting is enabled by this change.
+
 SecPipeAI is expanding from reproducible intrusion-detection research into evidence-first cloud resilience engineering. **Resilience Lab** is an offline simulator and sensitivity-analysis toolkit for evaluating the interaction of retries, deadlines, stale work, and bounded queues in a modeled service pool. It complements, rather than replaces, existing chaos engineering and security scanning platforms.
 
 ```bash
@@ -21,9 +23,9 @@ The extended graph model compares route-level availability across shared synchro
 python -m resilience_lab graph-run examples/resilience/shared-gateway.json --json graph-evidence.json --html graph-dashboard.html --gate
 python -m resilience_lab verify graph-evidence.json
 ```
-See [the call-path model, reproducible negative controls, and measured local worker-pool isolation experiment](docs/resilience-graph.md).
+See [the call-path model, reproducible negative controls, and measured local worker-pool isolation experiment](docs/resilience-graph.md). See also the [matched external comparator and held-out worker trace validation](docs/resilience-validation.md), including negative results.
 
-No cluster, credentials, network access, or Python dependencies are required for this prototype (Python 3.9+). The original IDS workflow below remains supported. See [the model, competitor landscape, research roadmap and compliance boundaries](docs/resilience-assurance.md). All results are synthetic; no compliance certification or production performance is claimed.
+No cluster, credentials, network access, or Python dependencies are required for this prototype (Python 3.11–3.13 recommended). The original IDS workflow below remains supported. See [the model, competitor landscape, research roadmap and compliance boundaries](docs/resilience-assurance.md). All results are synthetic; no compliance certification or production performance is claimed.
 
 ## Try an offline evaluation
 

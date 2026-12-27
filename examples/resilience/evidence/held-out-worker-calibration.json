@@ -1,0 +1,1578 @@
+{
+  "calibration": {
+    "nominal_sleep_ms": 12,
+    "rule": "nearest millisecond of calibration-only median, half up",
+    "samples_ns": [
+      12216851,
+      12178533,
+      12158072,
+      12164593,
+      12175799,
+      12141237,
+      12151603,
+      12161828,
+      12178446,
+      12162318,
+      12157202,
+      12396904
+    ],
+    "service_ticks_ms": 12
+  },
+  "classification": "held-out isolated local synthetic worker timing; not production calibration",
+  "engine": "resilience_lab/worker-calibration-0.1.0",
+  "evidence_sha256": "e6b5212f9de5033308e2c2131d521e3d44880b0946f656cf14ab5d1e0f40bf05",
+  "limitations": [
+    "Only one local executor pool, deterministic intended arrival schedules, no RPCs, retries, fault or network.",
+    "Predictions use held-out observed arrival timing quantized to milliseconds, not held-out service times or completion outcomes.",
+    "Finite local scheduling overhead, timer granularity, tie ordering and runtime variability can create mismatches.",
+    "Absolute errors aggregate a fixed small suite, not a random sample or confidence interval. Noncomparable p95 is not a zero error.",
+    "Check reconstructs predictions and measurement summary from recorded traces, not actual wall-clock observations or authenticity."
+  ],
+  "outcomes": [
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "light",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          25,
+          50,
+          75
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.32624799999999965,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 26,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 50,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 75,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 12.326248,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 0,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 9976,
+          "finish_ns": 12231274,
+          "scheduled_ms": 0,
+          "start_ns": 83777
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25969750,
+          "finish_ns": 38295998,
+          "scheduled_ms": 25,
+          "start_ns": 26144375
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 50161858,
+          "finish_ns": 62474614,
+          "scheduled_ms": 50,
+          "start_ns": 50318906
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 75224063,
+          "finish_ns": 87521546,
+          "scheduled_ms": 75,
+          "start_ns": 75363625
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "burst-capacity",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.6074659999999987,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 10,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 24.607466,
+          "rejected": 6
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 6
+        }
+      },
+      "repeat": 0,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 4647,
+          "finish_ns": 12377094,
+          "scheduled_ms": 0,
+          "start_ns": 135084
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 30346,
+          "finish_ns": 12284464,
+          "scheduled_ms": 0,
+          "start_ns": 147723
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 37937,
+          "finish_ns": 24502988,
+          "scheduled_ms": 0,
+          "start_ns": 12341491
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 48944,
+          "finish_ns": 24656410,
+          "scheduled_ms": 0,
+          "start_ns": 12407680
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 56756,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 58268,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 79971,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 81744,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 83015,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 84638,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "staggered-overlap",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          4,
+          4,
+          8,
+          8,
+          12,
+          12,
+          17,
+          17
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 4,
+        "absolute_p95_ms_error": 3.600327,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 4,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 8,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 0
+          },
+          {
+            "arrival_tick": 12,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 17,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 0
+          }
+        ],
+        "measured": {
+          "completed": 6,
+          "p95_success_ms": 20.399673,
+          "rejected": 4
+        },
+        "predicted": {
+          "completed": 6,
+          "p95_success_ms": 24,
+          "rejected": 4
+        }
+      },
+      "repeat": 0,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3104,
+          "finish_ns": 12260648,
+          "scheduled_ms": 0,
+          "start_ns": 75525
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 26310,
+          "finish_ns": 12203681,
+          "scheduled_ms": 0,
+          "start_ns": 81393
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4135112,
+          "finish_ns": 24407093,
+          "scheduled_ms": 4,
+          "start_ns": 12241769
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4203897,
+          "finish_ns": 24603570,
+          "scheduled_ms": 4,
+          "start_ns": 12271375
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8148601,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8173970,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 12122219,
+          "finish_ns": null,
+          "scheduled_ms": 12,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 12196932,
+          "finish_ns": null,
+          "scheduled_ms": 12,
+          "start_ns": null
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 17122061,
+          "finish_ns": 36668933,
+          "scheduled_ms": 17,
+          "start_ns": 24522237
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 17242784,
+          "finish_ns": 36883518,
+          "scheduled_ms": 17,
+          "start_ns": 24627106
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 30,
+        "name": "deadline",
+        "queue_limit": 4,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.7448240000000013,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 6,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 24.744824,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 0
+        }
+      },
+      "repeat": 0,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 4377,
+          "finish_ns": 12350214,
+          "scheduled_ms": 0,
+          "start_ns": 188535
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 36406,
+          "finish_ns": 12461441,
+          "scheduled_ms": 0,
+          "start_ns": 223658
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 44598,
+          "finish_ns": 24635989,
+          "scheduled_ms": 0,
+          "start_ns": 12424546
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 58769,
+          "finish_ns": 24803593,
+          "scheduled_ms": 0,
+          "start_ns": 12475673
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 65530,
+          "finish_ns": 36862326,
+          "scheduled_ms": 0,
+          "start_ns": 24710391
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 125591,
+          "finish_ns": 39739413,
+          "scheduled_ms": 0,
+          "start_ns": 24819927
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 12,
+        "name": "tight-boundary",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          25,
+          25
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 4,
+        "absolute_p95_ms_error": null,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 4,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 25,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          }
+        ],
+        "measured": {
+          "completed": 0,
+          "p95_success_ms": null,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 0,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 4276,
+          "finish_ns": 12180517,
+          "scheduled_ms": 0,
+          "start_ns": 40401
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 16625,
+          "finish_ns": 12327660,
+          "scheduled_ms": 0,
+          "start_ns": 54362
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25208386,
+          "finish_ns": 37665543,
+          "scheduled_ms": 25,
+          "start_ns": 25504054
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25387908,
+          "finish_ns": 37777832,
+          "scheduled_ms": 25,
+          "start_ns": 25530324
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "light",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          25,
+          50,
+          75
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.4386170000000007,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 25,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 50,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 75,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 12.438617,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 1,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3205,
+          "finish_ns": 12238926,
+          "scheduled_ms": 0,
+          "start_ns": 87613
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25115788,
+          "finish_ns": 37406771,
+          "scheduled_ms": 25,
+          "start_ns": 25250271
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 50156751,
+          "finish_ns": 62595368,
+          "scheduled_ms": 50,
+          "start_ns": 50442324
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 75162501,
+          "finish_ns": 87481405,
+          "scheduled_ms": 75,
+          "start_ns": 75304325
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "burst-capacity",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.6897209999999987,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 10,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 24.689721,
+          "rejected": 6
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 6
+        }
+      },
+      "repeat": 1,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3506,
+          "finish_ns": 12255240,
+          "scheduled_ms": 0,
+          "start_ns": 102284
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 26831,
+          "finish_ns": 12412268,
+          "scheduled_ms": 0,
+          "start_ns": 113562
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 34382,
+          "finish_ns": 24584552,
+          "scheduled_ms": 0,
+          "start_ns": 12334680
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 47402,
+          "finish_ns": 24737123,
+          "scheduled_ms": 0,
+          "start_ns": 12471748
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 54723,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 56195,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 57457,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 59030,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 60011,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 61564,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "staggered-overlap",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          4,
+          4,
+          8,
+          8,
+          12,
+          12,
+          17,
+          17
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 4,
+        "absolute_p95_ms_error": 3.508337000000001,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 4,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 8,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 0
+          },
+          {
+            "arrival_tick": 12,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 17,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 0
+          }
+        ],
+        "measured": {
+          "completed": 6,
+          "p95_success_ms": 20.491663,
+          "rejected": 4
+        },
+        "predicted": {
+          "completed": 6,
+          "p95_success_ms": 24,
+          "rejected": 4
+        }
+      },
+      "repeat": 1,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3765,
+          "finish_ns": 12298905,
+          "scheduled_ms": 0,
+          "start_ns": 85799
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 29144,
+          "finish_ns": 12367890,
+          "scheduled_ms": 0,
+          "start_ns": 108113
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4136875,
+          "finish_ns": 24628538,
+          "scheduled_ms": 4,
+          "start_ns": 12337603
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4201012,
+          "finish_ns": 24534937,
+          "scheduled_ms": 4,
+          "start_ns": 12379918
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8148070,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8173899,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 12152574,
+          "finish_ns": null,
+          "scheduled_ms": 12,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 12262360,
+          "finish_ns": null,
+          "scheduled_ms": 12,
+          "start_ns": null
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 17133287,
+          "finish_ns": 36725418,
+          "scheduled_ms": 17,
+          "start_ns": 24591292
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 17211455,
+          "finish_ns": 36890788,
+          "scheduled_ms": 17,
+          "start_ns": 24659335
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 30,
+        "name": "deadline",
+        "queue_limit": 4,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 2.881191000000001,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 6,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 26.881191,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 0
+        }
+      },
+      "repeat": 1,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3615,
+          "finish_ns": 13625346,
+          "scheduled_ms": 0,
+          "start_ns": 105440
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 27401,
+          "finish_ns": 13451852,
+          "scheduled_ms": 0,
+          "start_ns": 128285
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 34863,
+          "finish_ns": 25890690,
+          "scheduled_ms": 0,
+          "start_ns": 13587768
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 46981,
+          "finish_ns": 26928172,
+          "scheduled_ms": 0,
+          "start_ns": 13656773
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 54022,
+          "finish_ns": 39107075,
+          "scheduled_ms": 0,
+          "start_ns": 26877584
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 60872,
+          "finish_ns": 39716789,
+          "scheduled_ms": 0,
+          "start_ns": 26946539
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 12,
+        "name": "tight-boundary",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          25,
+          25
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 4,
+        "absolute_p95_ms_error": null,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 4,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 26,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          }
+        ],
+        "measured": {
+          "completed": 0,
+          "p95_success_ms": null,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 1,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 4747,
+          "finish_ns": 12219455,
+          "scheduled_ms": 0,
+          "start_ns": 70066
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 29384,
+          "finish_ns": 15766226,
+          "scheduled_ms": 0,
+          "start_ns": 1463235
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25991533,
+          "finish_ns": 38458372,
+          "scheduled_ms": 25,
+          "start_ns": 26202852
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 26087759,
+          "finish_ns": 40310006,
+          "scheduled_ms": 25,
+          "start_ns": 26232677
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "light",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          25,
+          50,
+          75
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 1.6062270000000005,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 25,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 50,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 75,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 13.606227,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 2,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 4046,
+          "finish_ns": 12273718,
+          "scheduled_ms": 0,
+          "start_ns": 90948
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25154866,
+          "finish_ns": 37591831,
+          "scheduled_ms": 25,
+          "start_ns": 25446017
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 50170269,
+          "finish_ns": 63776496,
+          "scheduled_ms": 50,
+          "start_ns": 50390713
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 75160836,
+          "finish_ns": 87631813,
+          "scheduled_ms": 75,
+          "start_ns": 75420489
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "burst-capacity",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.6127140000000004,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 10,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 24.612714,
+          "rejected": 6
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 6
+        }
+      },
+      "repeat": 2,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3636,
+          "finish_ns": 12357124,
+          "scheduled_ms": 0,
+          "start_ns": 83376
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 20021,
+          "finish_ns": 12243282,
+          "scheduled_ms": 0,
+          "start_ns": 100552
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25709,
+          "finish_ns": 24522517,
+          "scheduled_ms": 0,
+          "start_ns": 12294970
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 32970,
+          "finish_ns": 24645684,
+          "scheduled_ms": 0,
+          "start_ns": 12383003
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 37787,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 38869,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 39720,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 40742,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 41503,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 61263,
+          "finish_ns": null,
+          "scheduled_ms": 0,
+          "start_ns": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 80,
+        "name": "staggered-overlap",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          4,
+          4,
+          8,
+          8,
+          12,
+          12,
+          17,
+          17
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 2,
+        "absolute_p95_ms_error": 1.3374580000000016,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 4,
+            "arrivals": 2,
+            "measured_successes": 2,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 8,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 0
+          },
+          {
+            "arrival_tick": 13,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 14,
+            "arrivals": 1,
+            "measured_successes": 0,
+            "predicted_successes": 1
+          },
+          {
+            "arrival_tick": 17,
+            "arrivals": 1,
+            "measured_successes": 1,
+            "predicted_successes": 0
+          },
+          {
+            "arrival_tick": 18,
+            "arrivals": 1,
+            "measured_successes": 0,
+            "predicted_successes": 0
+          }
+        ],
+        "measured": {
+          "completed": 6,
+          "p95_success_ms": 24.337458,
+          "rejected": 4
+        },
+        "predicted": {
+          "completed": 6,
+          "p95_success_ms": 23,
+          "rejected": 4
+        }
+      },
+      "repeat": 2,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 3665,
+          "finish_ns": 13561028,
+          "scheduled_ms": 0,
+          "start_ns": 59229
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 24907,
+          "finish_ns": 13063413,
+          "scheduled_ms": 0,
+          "start_ns": 78438
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4119098,
+          "finish_ns": 25568863,
+          "scheduled_ms": 4,
+          "start_ns": 13418271
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 4185789,
+          "finish_ns": 25726632,
+          "scheduled_ms": 4,
+          "start_ns": 13573667
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8140929,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 8165496,
+          "finish_ns": null,
+          "scheduled_ms": 8,
+          "start_ns": null
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 13477230,
+          "finish_ns": 37814688,
+          "scheduled_ms": 12,
+          "start_ns": 25667011
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 13524061,
+          "finish_ns": null,
+          "scheduled_ms": 12,
+          "start_ns": null
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 17478519,
+          "finish_ns": 37933488,
+          "scheduled_ms": 17,
+          "start_ns": 25751580
+        },
+        {
+          "admitted": false,
+          "arrival_ns": 17543688,
+          "finish_ns": null,
+          "scheduled_ms": 17,
+          "start_ns": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 30,
+        "name": "deadline",
+        "queue_limit": 4,
+        "schedule_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 0,
+        "absolute_p95_ms_error": 0.684864000000001,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 0,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 6,
+            "measured_successes": 4,
+            "predicted_successes": 4
+          }
+        ],
+        "measured": {
+          "completed": 4,
+          "p95_success_ms": 24.684864,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 24,
+          "rejected": 0
+        }
+      },
+      "repeat": 2,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 2904,
+          "finish_ns": 12266316,
+          "scheduled_ms": 0,
+          "start_ns": 133712
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25449,
+          "finish_ns": 12512750,
+          "scheduled_ms": 0,
+          "start_ns": 146562
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 33871,
+          "finish_ns": 24553354,
+          "scheduled_ms": 0,
+          "start_ns": 12412397
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 43796,
+          "finish_ns": 24728660,
+          "scheduled_ms": 0,
+          "start_ns": 12522044
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 50386,
+          "finish_ns": 36794242,
+          "scheduled_ms": 0,
+          "start_ns": 24639174
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 81163,
+          "finish_ns": 36954496,
+          "scheduled_ms": 0,
+          "start_ns": 24743503
+        }
+      ]
+    },
+    {
+      "case": {
+        "deadline_ms": 12,
+        "name": "tight-boundary",
+        "queue_limit": 2,
+        "schedule_ms": [
+          0,
+          0,
+          25,
+          25
+        ],
+        "workers": 2
+      },
+      "comparison": {
+        "absolute_cohort_count_error": 4,
+        "absolute_p95_ms_error": null,
+        "absolute_rejection_count_error": 0,
+        "absolute_success_count_error": 4,
+        "cohorts": [
+          {
+            "arrival_tick": 0,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          },
+          {
+            "arrival_tick": 25,
+            "arrivals": 2,
+            "measured_successes": 0,
+            "predicted_successes": 2
+          }
+        ],
+        "measured": {
+          "completed": 0,
+          "p95_success_ms": null,
+          "rejected": 0
+        },
+        "predicted": {
+          "completed": 4,
+          "p95_success_ms": 12,
+          "rejected": 0
+        }
+      },
+      "repeat": 2,
+      "trace": [
+        {
+          "admitted": true,
+          "arrival_ns": 79831,
+          "finish_ns": 12311925,
+          "scheduled_ms": 0,
+          "start_ns": 165500
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 109125,
+          "finish_ns": 12418937,
+          "scheduled_ms": 0,
+          "start_ns": 191239
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25140494,
+          "finish_ns": 38380906,
+          "scheduled_ms": 25,
+          "start_ns": 26025024
+        },
+        {
+          "admitted": true,
+          "arrival_ns": 25211212,
+          "finish_ns": 38288706,
+          "scheduled_ms": 25,
+          "start_ns": 26142481
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "clock": "perf_counter_ns monotonic",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "schema_version": 1,
+  "summary": {
+    "absolute_cohort_count_error": 22,
+    "absolute_success_count_error": 12,
+    "exact_rejection_count_trials": 15,
+    "exact_success_count_trials": 12,
+    "max_absolute_p95_ms_error": 3.600327,
+    "median_absolute_p95_ms_error": 0.7172725,
+    "p95_comparable_trials": 12,
+    "requests": 102,
+    "trials": 15
+  }
+}

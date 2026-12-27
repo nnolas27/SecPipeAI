@@ -95,6 +95,8 @@ In the [included recorded run](../examples/resilience/evidence/local-worker-meas
 
 This demonstrates the shared-capacity blocking mechanism and an isolation control independently of the simulator. It does not validate the graph simulator's quantitative predictions, policy gates, retries or real service deployment. The next external validity milestone is a separately parameterized isolated RPC testbed with observed arrival and completion traces.
 
+See the [independent narrow comparator and held-out worker trace validation](resilience-validation.md) for actual matched agreement, explicit boundary disagreement, and measured falsification of tight-deadline predictions.
+
 ## Validation design and next evidence milestones
 
 The tests include a hand-calculated two-stage chain (2+3 ticks of local compute, 3 upstream dependency-held worker-ticks), admission rejection and release, exact deadline boundaries, propagation before expiry, conservation of attempts, worker and queue bounds across 175 deterministic policy/case combinations, a cross-route dependency cycle rejection, evidence tampering, no-observation negative control and a retry-benefit counterexample. These checks demonstrate internal consistency, not external accuracy.

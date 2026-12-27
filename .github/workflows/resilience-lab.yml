@@ -2,7 +2,7 @@ name: Offline resilience lab
 on:
   push:
     branches: [master, main, "v2/**"]
-    paths: ["resilience_lab/**", "examples/resilience/**", "tests/test_resilience*.py", ".github/workflows/resilience-lab.yml"]
+    paths: ["docs/index.html", "docs/site-assets/**", "docs/.nojekyll", "resilience_lab/**", "examples/resilience/**", "tests/test_resilience*.py", "research/comparators/**", ".github/workflows/resilience-lab.yml"]
   pull_request:
     branches: [master, main]
   workflow_dispatch:
@@ -42,3 +42,5 @@ jobs:
           python -m resilience_lab verify graph-study.json
           python -m resilience_lab testbed --trials 2 --observe-ms 40 --json graph-measurement.json
           python -m resilience_lab check-measurement graph-measurement.json
+          python -m resilience_lab check-calibration examples/resilience/evidence/held-out-worker-calibration.json
+          python -m resilience_lab check-calibration examples/resilience/evidence/held-out-worker-calibration-repeat.json

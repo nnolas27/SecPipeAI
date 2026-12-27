@@ -11,6 +11,7 @@ from .graph import GRAPH_ENGINE, GraphScenario, graph_report, verify_graph
 from .graph_view import graph_dashboard, graph_summary
 from .graph_study import STUDY_ENGINE, graph_study, verify_graph_study
 from .testbed import measure, check_measurement
+from .calibration import calibration_report, verify_calibration
 
 def read_json(path):
     # Bound pre-parse file size, not just the JSON scenario.
@@ -89,12 +90,26 @@ def main(argv=None):
     testbed.add_argument("--trials",type=int,default=8)
     testbed.add_argument("--observe-ms",type=int,default=100)
     testbed.add_argument("--json",dest="json_path",required=True)
+    calibration=commands.add_parser("calibrate-local",help="Measure and compare held-out local worker traces")
+    calibration.add_argument("--json",dest="json_path",required=True)
+    check_calibration=commands.add_parser("check-calibration",help="Recompute predictions from saved trace evidence, not wall-clock measurements")
+    check_calibration.add_argument("report")
     check_local=commands.add_parser("check-measurement",help="Check local measurement integrity and internal consistency, not authenticity")
     check_local.add_argument("report")
     check=commands.add_parser("verify",help="Recompute and verify a saved JSON report offline")
     check.add_argument("report")
     args=parser.parse_args(argv)
     try:
+        if args.command=="calibrate-local":
+            result=calibration_report()
+            Path(args.json_path).write_text(json.dumps(result,sort_keys=True,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+            print(json.dumps(result["summary"],sort_keys=True))
+            print("Evidence SHA-256:",result["evidence_sha256"])
+            return 0
+        if args.command=="check-calibration":
+            valid=verify_calibration(read_json(args.report))
+            print("Trace-derived predictions verified; measurements not independently authenticated" if valid else "Calibration evidence failed")
+            return 0 if valid else 1
         if args.command=="testbed":
             result=measure(args.trials,args.observe_ms)
             Path(args.json_path).write_text(json.dumps(result,sort_keys=True,indent=2,allow_nan=False)+"\n",encoding="utf-8")

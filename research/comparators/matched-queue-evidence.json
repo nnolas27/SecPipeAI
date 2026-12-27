@@ -1,0 +1,173 @@
+{
+  "adapter_sha256": "86903e1c83e31d8eec87e4bc2be734c6a77f3889ccecdf08ea2d57d661a10557",
+  "agreement_cases": 6,
+  "case_file_sha256": "0e6058d50dc4e237373a4c7712fcd716f28442c554a3f8dfe6f00be515062a7a",
+  "cases": [
+    {
+      "expected": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "id": "healthy-burst",
+      "result": "matched",
+      "secpipe": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "stability_sim": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "stability_sim_failed": 0,
+      "stability_sim_successful_latency_observations": 4,
+      "stability_sim_timed_out": 0
+    },
+    {
+      "expected": {
+        "completed": 2,
+        "p95": 2,
+        "queue_rejected": 3
+      },
+      "id": "zero-queue",
+      "result": "matched",
+      "secpipe": {
+        "completed": 2,
+        "p95": 2,
+        "queue_rejected": 3
+      },
+      "stability_sim": {
+        "completed": 2,
+        "p95": 2,
+        "queue_rejected": 3
+      },
+      "stability_sim_failed": 3,
+      "stability_sim_successful_latency_observations": 2,
+      "stability_sim_timed_out": 0
+    },
+    {
+      "expected": {
+        "completed": 6,
+        "p95": 6,
+        "queue_rejected": 4
+      },
+      "id": "bounded-backlog",
+      "result": "matched",
+      "secpipe": {
+        "completed": 6,
+        "p95": 6,
+        "queue_rejected": 4
+      },
+      "stability_sim": {
+        "completed": 6,
+        "p95": 6,
+        "queue_rejected": 4
+      },
+      "stability_sim_failed": 4,
+      "stability_sim_successful_latency_observations": 6,
+      "stability_sim_timed_out": 0
+    },
+    {
+      "expected": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "id": "deadline-limited",
+      "result": "matched",
+      "secpipe": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "stability_sim": {
+        "completed": 4,
+        "p95": 4,
+        "queue_rejected": 0
+      },
+      "stability_sim_failed": 2,
+      "stability_sim_successful_latency_observations": 4,
+      "stability_sim_timed_out": 2
+    },
+    {
+      "expected": {
+        "completed": 4,
+        "p95": 5,
+        "queue_rejected": 0
+      },
+      "id": "staggered-bursts",
+      "result": "matched",
+      "secpipe": {
+        "completed": 4,
+        "p95": 5,
+        "queue_rejected": 0
+      },
+      "stability_sim": {
+        "completed": 4,
+        "p95": 5,
+        "queue_rejected": 0
+      },
+      "stability_sim_failed": 0,
+      "stability_sim_successful_latency_observations": 4,
+      "stability_sim_timed_out": 0
+    },
+    {
+      "expected": {
+        "completed": 6,
+        "p95": 9,
+        "queue_rejected": 0
+      },
+      "id": "dispatch-slowdown",
+      "result": "matched",
+      "secpipe": {
+        "completed": 6,
+        "p95": 9,
+        "queue_rejected": 0
+      },
+      "stability_sim": {
+        "completed": 6,
+        "p95": 9,
+        "queue_rejected": 0
+      },
+      "stability_sim_failed": 0,
+      "stability_sim_successful_latency_observations": 6,
+      "stability_sim_timed_out": 0
+    },
+    {
+      "expected": null,
+      "id": "deadline-tie-outside-matched-contract",
+      "result": "boundary_not_matched",
+      "secpipe": {
+        "completed": 1,
+        "p95": 2,
+        "queue_rejected": 0
+      },
+      "stability_sim": {
+        "completed": 0,
+        "p95": null,
+        "queue_rejected": 0
+      },
+      "stability_sim_failed": 1,
+      "stability_sim_successful_latency_observations": 0,
+      "stability_sim_timed_out": 1
+    }
+  ],
+  "classification": "narrow deterministic semantic cross-check; not comparative production performance",
+  "comparator": {
+    "node": "24.24.0",
+    "repository": "https://github.com/marcbrooker/stability-sim",
+    "revision": "9c7a811801037fcee2dc49e6c602af1837ad50f5"
+  },
+  "evidence_sha256": "cbff90c649928978b3fd0aa8a879e34a35419ca9354d973d486c9bdf1e8744e2",
+  "limitations": [
+    "Only deterministic one-pool cases with no retries or downstream hops are matched.",
+    "Comparator Queue capacity includes in-flight work; SecPipe queue_limit counts waiting work, so comparator capacity is workers + queue_limit.",
+    "Stability Sim timestamps are continuous and event ties use insertion order. The timeout tie is deliberately outside matched contract.",
+    "Late response latency is logged by comparator but excluded from p95 by strict timeout filter. Only cases without deadline ties are compared.",
+    "No benchmark of scalability, speed, breadth, novelty, or empirical fidelity."
+  ],
+  "matched_contract_cases": 6,
+  "schema_version": 1
+}
