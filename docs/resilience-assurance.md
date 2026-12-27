@@ -24,7 +24,7 @@ This comparison is based on documented capabilities; it is not an exhaustive fea
 
 ## Quickstart
 
-Python 3.9 or newer, zero additional dependencies for this module. From the project root:
+The module is compatible with Python 3.9+ for historical reproduction, but use a supported Python release (3.11+ as of December 2026) for ongoing use. Zero additional dependencies. From the project root:
 
 ```sh
 python -m resilience_lab run examples/resilience/campus-registration.json --json evidence.json --html dashboard.html
